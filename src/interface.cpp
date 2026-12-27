@@ -26,6 +26,11 @@
 #include <bit>
 
 
+#if __cplusplus < 202002L
+/// [samuelfzormeister]: Strata uses C++20?
+#define constinit
+#endif
+
 static constinit bdec_log_fn s_log;
 
 namespace BinkCommon {
@@ -114,7 +119,13 @@ extern "C"
 
 	bdec_audio_info_t bdec_get_audio_track_info( bdec_decoder_t* decoder, uint32_t track )
 	{
+#if __cplusplus < 202002L
+		AudioInfo ai = reinterpret_cast<BinkDecoder *>(decoder)->GetAudioTrackDetails( track ); 
+
+		return {ai.sampleRate, ai.nChannels, ai.idealBufferSize};
+#else
 		return std::bit_cast<bdec_audio_info_t>( reinterpret_cast<BinkDecoder*>( decoder )->GetAudioTrackDetails( track ) );
+#endif
 	}
 
 	bdec_audio_data_t bdec_get_audio_data( bdec_decoder_t* decoder, uint32_t track )
